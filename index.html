@@ -1,0 +1,48 @@
+<!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Meteo El Masnou NE · Proves</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:620px;background:#eff7fb;color:#082e50;font:clamp(14px,3.8vw,18px)/1.35 system-ui}header{position:relative;background:linear-gradient(#8ad5ff,#fff6db 71%,#2199bf 72%)}h1{font-size:1.55em;margin:0;line-height:1.15}aside{position:absolute;top:7%;left:3%;display:flex;align-items:center;gap:.65em}img{width:14vw;max-width:78px;border-radius:16%}svg{display:block;width:100%}#status,nav a{display:block;background:#07375f;color:white;font-weight:650;text-align:center;padding:.65em;font-size:.88em}#status.warn{background:#ffdf92;color:#543000}main,nav{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:8px}article{background:white;border:1px solid #a7cfe5;border-radius:12px;padding:.7em;min-width:0}section,.wide{grid-column:span 2}section,.row{display:flex;align-items:center;justify-content:space-between}b{font-size:1.48em;letter-spacing:-.04em}strong{font-size:2.6em;letter-spacing:-.05em}small{font-size:.82em;color:#406178}em{font-style:normal;font-weight:750;color:#c34822}i{font-style:normal;font-weight:750;color:#096ca8}.end{text-align:right}.dial{border:2px solid #b4d7e8;border-radius:50%;width:4em;height:4em;text-align:center;background:#f0fbff;position:relative}.dial span{position:absolute;inset:0;display:grid;place-items:center;color:#e36128;font-size:1.85em}.dial small{font-size:.66em;vertical-align:top}.rain{text-align:center;padding-top:.45em}.rain div{flex:1}.rain div+div{border-left:1px solid #cee2ec}.rain b{font-size:1.2em}nav{padding-top:0}nav a{border-radius:9px;display:grid;place-items:center}nav a+a{background:#095650}footer{text-align:center;font-size:.8em;padding:.6em;color:#44627b}@media(max-width:360px){body{font-size:12px}}
+</style>
+<header><svg viewBox="0 0 600 205" aria-hidden="true"><defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#36bbd9"/><stop offset="1" stop-color="#006298"/></linearGradient></defs>
+<circle cx="526" cy="50" r="29" fill="#fff1b3"/><path fill="#72a9ac" d="M0 139Q80 98 180 121T390 98T600 64V153H0Z"/><path fill="#387a79" d="M160 148Q280 95 352 115T600 85V151Z"/>
+<g id="houses"></g><path fill="#ffe5ae" d="M471 141V94L502 78 532 94V141M525 113V56H547V113"/><path fill="#a34c32" d="M465 96L502 74 538 96H529L502 83 475 96M523 57L536 33 549 57Z"/><path stroke="#794936" stroke-width="6" d="M536 64V76M502 111V137"/><path fill="#f3d09d" d="M0 139H600V154H0Z"/><path fill="url(#sea)" d="M0 147H600V205H0Z"/><g id="waves"></g><g id="boats"></g></svg>
+<aside><img src="LOGO%20A%20TAMA%C3%91O%20WEB.png" alt="" onerror="this.hidden=true"><div><h1>Meteo El Masnou NE</h1>El Maresme · Barcelona</div></aside></header>
+<div id="status" role="status">Consultant l’estació…</div><main id="cards"></main>
+<nav><a target="_blank" rel="noopener" href="https://www.elmasnoune.cat/">Web completa<br>El Masnou NE</a><a target="_blank" rel="noopener" href="https://sites.google.com/view/meteo-palau-72">Meteo Palau 72</a></nav>
+<footer>Portada de proves · Ecowitt WS2910 · Cumulus MX<br>Consulta automàtica cada minut</footer>
+<script>
+const el=id=>document.getElementById(id)
+for(let i=0;i<24;i++){
+let x=i*26,y=110+Math.sin(i*9)*10
+if(x<462||x>545)el('houses').innerHTML+='<g transform="translate('+x+' '+y+')"><rect width="25" height="40" fill="'+['#fff5dc','#ffce8b','#f4e3d3'][i%3]+'"/><path stroke="#bc6443" stroke-width="5" d="M0 0H25"/><path stroke="#38617c" stroke-width="4" d="M6 7v7m11-7v7M6 20v7m11-7v7"/></g>'
+}
+for(let i=1;i<85;i++)el('waves').innerHTML+='<path stroke="white" opacity=".44" stroke-width="2" d="M'+(i*137%600)+' '+(149+i*23%56)+'h'+(6+i*7%40)+'"/>'
+for(let x of [18,62,100,150,194,249])el('boats').innerHTML+='<g transform="translate('+x+' 155)"><path stroke="#315572" d="M15 0V-'+(38+x%27)+'"/><path fill="white" d="M-5-6H37L30 1H1Z M17-10V-38L32-10Z"/></g>'
+function read(raw){
+const a=raw.trim().split(/\s+/)
+if(!/^\d\d\/\d\d\/\d\d$/.test(a[0])||!/^\d\d:\d\d:\d\d$/.test(a[1])||a.slice(13,17).join(' ')!=='km/h C hPa mm'||![2,3,5,7,9,10,26,28,32].every(k=>Number.isFinite(+a[k])))throw Error()
+const v=(k,n=1)=>Number.isFinite(+a[k])&&+a[k]>-999?Number(a[k]).toFixed(n).replace('.',','):'—'
+const time=k=>/^\d\d:\d\d$/.test(a[k])?a[k]:'—'
+const [d,m,y]=a[0].split('/')
+const dir='N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO'.split(' ')[Math.round(+a[7]/22.5)%16]
+return {stamp:a[0]+' · '+a[1],ms:Date.parse('20'+y+'-'+m+'-'+d+'T'+a[1]+'Z'),html:
+'<article class="wide row"><div><label>Temperatura</label><br><strong>'+v(2)+' °C</strong><br><small>Sensació tèrmica · '+v(58)+' °C</small></div><div class="end"><em>Màx. '+v(26)+' °C</em><br><small>'+time(27)+'</small><br><i>Mín. '+v(28)+' °C</i><br><small>'+time(29)+'</small></div></article>'+
+'<article>Humitat<br><b>'+v(3,0)+' %</b><br><small>Punt de rosada '+v(4)+' °C</small></article><article>Pressió<br><b>'+v(10)+'</b> hPa<br><small>'+ (+a[18]<0?'En descens ↘':+a[18]>0?'En augment ↗':'Estable')+'</small></article>'+
+'<article class="wide row"><div>Vent mitjà<br><b>'+v(5,0)+' km/h</b> · '+v(7,0)+'° '+dir+'<br><small>Ratxa màxima '+v(32,0)+' km/h · '+time(33)+'</small></div><div class="dial"><small>N</small><span style="transform:rotate('+Number(a[7])+'deg)">↑</span></div></article>'+
+'<article class="wide">Pluja · mm<section class="rain">'+['Avui','Mes','Any'].map((l,i)=>'<div>'+l+'<br><b>'+v([9,19,20][i])+'</b></div>').join('')+'</section></article>'+
+'<article>Radiació solar<br><b>'+v(45,0)+'</b> W/m²</article><article>Índex UV<br><b>'+v(43)+'</b></article>'}
+}
+let last,failed=false
+function show(){
+let now=Date.parse(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Madrid'}).replace(' ','T')+'Z')
+let age=last?(now-last.ms)/60000:Infinity
+let msg=failed?'No s’ha pogut actualitzar. ':age>15?'Dades antigues · ':age< -2?'Revisa l’hora · ':''
+el('status').className=msg?'warn':''
+el('status').textContent=msg+(last?'Última lectura · '+last.stamp:'Nou intent en un minut.')
+}
+async function refresh(){
+try{const r=await fetch('https://francescmontana-dev.github.io/fmp14352/realtime.txt',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+if(!r.ok)throw Error()
+last=read(await r.text());el('cards').innerHTML=last.html;failed=false
+}catch{failed=true}show()}
+refresh();setInterval(refresh,60000)
+</script></html>
